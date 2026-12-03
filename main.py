@@ -43,6 +43,12 @@ def write_entry(text, path):
         os.makedirs(directory, exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write(text)
+    # Read back and prove the file is byte for byte the review itself:
+    # no trailing newline, no encoding surprise, deterministic every run.
+    with open(path, "rb") as handle:
+        written = handle.read()
+    if written != text.encode("utf-8"):
+        raise ValueError("entry file does not match the review byte for byte")
 
 
 def main(argv):
